@@ -13,6 +13,8 @@ compose=(docker compose -p authkit-tokencheck -f "$server/compose.yaml")
 export AUTH_PORT="${AUTH_PORT:-3110}"
 export BACKEND_PORT="${BACKEND_PORT:-3210}"
 export PG_PORT="${PG_PORT:-5435}"
+# Pinned server image this repo is tested against.
+export AUTH_KIT_IMAGE="${AUTH_KIT_IMAGE:-auth-kit-server:0.1.3}"
 
 case "$cmd" in
   up)

@@ -12,7 +12,7 @@ Checks auth-kit JWTs and hook calls in a TypeScript backend. Runs on Bun and Nod
 
 | token-check | auth-kit server                                           |
 | ----------- | --------------------------------------------------------- |
-| 0.1.x       | `>=0.1.0 <0.2.0` (tested against `auth-kit-server:0.1.0`) |
+| 0.1.x       | `>=0.1.0 <0.2.0` (tested against `auth-kit-server:0.1.3`) |
 
 The range is also exported as `SUPPORTED_SERVER` and recorded in `package.json` under `authKit.supportedServer`.
 

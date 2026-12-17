@@ -29,7 +29,7 @@
   },
   "authKit": {
     "supportedServer": ">=0.1.0 <0.2.0",
-    "testedServerImage": "auth-kit-server:0.1.0"
+    "testedServerImage": "auth-kit-server:0.1.3"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
