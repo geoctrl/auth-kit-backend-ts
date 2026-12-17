@@ -1,0 +1,40 @@
+{
+  "description": "X-Auth-Kit-Signature = v1=hex(HMAC-SHA256(secret, \"<timestamp>.<raw body>\")). Generated with node:crypto createHmac.",
+  "cases": [
+    {
+      "name": "can-sign-up",
+      "secret": "test-secret",
+      "timestamp": 1765984800,
+      "body": "{\"email\":\"a@b.com\",\"provider\":\"email-otp\"}",
+      "signature": "v1=501ba60b8558a819e00a31ec420c38c4cad33a502308d17fee84702814c5891c"
+    },
+    {
+      "name": "user-created",
+      "secret": "test-secret",
+      "timestamp": 1765984801,
+      "body": "{\"id\":\"user_123\",\"email\":\"a@b.com\",\"name\":null,\"emailVerified\":true,\"createdAt\":\"2026-12-17T15:00:00.000Z\"}",
+      "signature": "v1=c9019f9cd4715c89bea481bff4e0983319a1bc238e4b4470cb4b60ae65758431"
+    },
+    {
+      "name": "send-email sign-in-code",
+      "secret": "another secret with spaces and ünïcode",
+      "timestamp": 1765984802,
+      "body": "{\"type\":\"sign-in-code\",\"to\":\"a@b.com\",\"data\":{\"code\":\"482913\",\"expiresInMinutes\":10}}",
+      "signature": "v1=276199201fe01b009d9e4821686a859e04db2758887411250d6433b6364e52af"
+    },
+    {
+      "name": "empty body",
+      "secret": "s",
+      "timestamp": 0,
+      "body": "",
+      "signature": "v1=2572e102ebbc88d57bc0ef48471ee28bb7fc8c6e9c0558b3c8e5d276f84ac9c3"
+    },
+    {
+      "name": "unicode body",
+      "secret": "test-secret",
+      "timestamp": 1765984803,
+      "body": "{\"type\":\"org-invite\",\"to\":\"zoë@example.com\",\"data\":{\"url\":\"https://x.test/i?t=1\",\"orgName\":\"Café ☕\",\"inviterName\":\"Zoë\"}}",
+      "signature": "v1=a39f7f0f6cce4e5be50b5c4ac4b1c9048a743ee0dbdea7d42863549a7dc6f145"
+    }
+  ]
+}

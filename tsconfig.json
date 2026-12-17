@@ -14,5 +14,5 @@
     "noEmit": true
   },
   "include": ["src", "test", "vitest.config.ts"],
-  "exclude": ["test/smoke.bun.ts"]
+  "exclude": ["dist"]
 }

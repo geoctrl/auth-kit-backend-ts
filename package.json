@@ -37,9 +37,10 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "test:bun": "bun test test/smoke.bun.ts",
     "test:integration": "AUTH_KIT_INTEGRATION=1 vitest run test/integration.test.ts",
-    "check": "bun run typecheck && bun run lint && bun run test && bun run build"
+    "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run smoke",
+    "smoke": "node test/smoke.mjs && bun test/smoke.mjs",
+    "test:bun": "bun --bun vitest run"
   },
   "dependencies": {
     "jose": "^6.3.1"

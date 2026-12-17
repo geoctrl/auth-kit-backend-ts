@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run build
+      - run: bun run smoke
+
+  test:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        runtime: [node-22, node-24, bun]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - uses: actions/setup-node@v4
+        if: startsWith(matrix.runtime, 'node-')
+        with:
+          node-version: ${{ matrix.runtime == 'node-22' && 22 || 24 }}
+      - run: bun install --frozen-lockfile
+      - name: Unit tests (Node)
+        if: startsWith(matrix.runtime, 'node-')
+        run: npx vitest run
+      - name: Unit tests (Bun)
+        if: matrix.runtime == 'bun'
+        run: bun run test:bun
+
+  integration:
+    # Needs the server image auth-kit-server:0.1.0. Until it is published to GHCR, set the repo
+    # variable AUTH_KIT_SERVER_REPO (e.g. "<owner>/auth-kit-server") to build it from source.
+    needs: check
+    if: vars.AUTH_KIT_SERVER_REPO != ''
+    runs-on: ubuntu-latest
+    env:
+      AUTH_KIT_INTEGRATION: "1"
+      AUTH_URL: http://localhost:3110
+      FAKE_BACKEND_URL: http://localhost:3210
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.AUTH_KIT_SERVER_REPO }}
+          ref: v0.1.0
+          path: server
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.10
+      - run: bun install --frozen-lockfile
+      - name: Start the server stack
+        run: scripts/stack.sh up ./server
+      - run: bun run test:integration
+      - name: Stop the server stack
+        if: always()
+        run: scripts/stack.sh down ./server
