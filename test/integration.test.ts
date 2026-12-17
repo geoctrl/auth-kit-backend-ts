@@ -3,13 +3,14 @@
  * Skipped unless AUTH_KIT_INTEGRATION=1. See README → "Integration tests".
  */
 import { describe, expect, it } from "vitest";
-import { createTokenChecker, SUPPORTED_SERVER, WrongAudienceError } from "../src/index.js";
+import { BadSignatureError, createTokenChecker, SUPPORTED_SERVER, WrongAudienceError } from "../src/index.js";
 
 const enabled = process.env.AUTH_KIT_INTEGRATION === "1";
 const AUTH_URL = process.env.AUTH_URL ?? "http://localhost:3110";
 const BACKEND_URL = process.env.FAKE_BACKEND_URL ?? "http://localhost:3210";
 const ISSUER = process.env.JWT_ISSUER ?? AUTH_URL;
-const AUDIENCE = process.env.JWT_AUDIENCE ?? AUTH_URL;
+// Dev stack default: JWT_AUDIENCE = http://localhost:<BACKEND_PORT>.
+const AUDIENCE = process.env.JWT_AUDIENCE ?? new URL(BACKEND_URL).origin;
 
 async function post(path: string, body: unknown, headers: Record<string, string> = {}): Promise<Response> {
   return fetch(`${AUTH_URL}/api/auth${path}`, {
@@ -67,5 +68,13 @@ describe.skipIf(!enabled)("against the auth-kit server image", () => {
     const jwt = await signInAndMintJwt();
     const checker = createTokenChecker({ authUrl: AUTH_URL, issuer: ISSUER, audience: "https://not-us.test" });
     await expect(checker.verify(jwt)).rejects.toBeInstanceOf(WrongAudienceError);
+  });
+
+  it("rejects a real JWT whose payload was changed", async () => {
+    const [header, payload, signature] = (await signInAndMintJwt()).split(".");
+    const claims = JSON.parse(Buffer.from(payload ?? "", "base64url").toString());
+    const forged = Buffer.from(JSON.stringify({ ...claims, sub: "someone-else" })).toString("base64url");
+    const checker = createTokenChecker({ authUrl: AUTH_URL, issuer: ISSUER, audience: AUDIENCE });
+    await expect(checker.verify(`${header}.${forged}.${signature}`)).rejects.toBeInstanceOf(BadSignatureError);
   });
 });
