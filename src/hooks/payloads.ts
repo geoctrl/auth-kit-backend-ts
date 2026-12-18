@@ -1,9 +1,19 @@
 /** Payloads of the auth service's hook calls (contract.md → "Hooks"). */
 
+/** Sign-in methods the server names in `can-sign-up`. Open-ended: later servers may add more. */
+export type SignUpProvider =
+  | "email-password"
+  | "email-otp"
+  | "magic-link"
+  | "apple"
+  | "google"
+  // Keeps autocomplete for the known values while accepting new ones.
+  | (string & {});
+
 export interface CanSignUpPayload {
   email: string;
-  /** `email-otp`, `apple`, `google`, … */
-  provider: string;
+  /** `email-password` and `magic-link` since server 0.1.4. */
+  provider: SignUpProvider;
 }
 
 export type CanSignUpResponse = { allow: true } | { allow: false; message: string };
@@ -21,6 +31,18 @@ export interface SignInCodeEmail {
   type: "sign-in-code";
   to: string;
   data: { code: string; expiresInMinutes: number };
+}
+/** Since server 0.1.4. `url` signs the user in: single use, valid for `expiresInMinutes` (10). */
+export interface MagicLinkEmail {
+  type: "magic-link";
+  to: string;
+  data: { url: string; expiresInMinutes: number };
+}
+/** Since server 0.1.4. `url` lets the user set a new password: single use, valid for `expiresInMinutes` (30). */
+export interface ResetPasswordEmail {
+  type: "reset-password";
+  to: string;
+  data: { url: string; expiresInMinutes: number };
 }
 export interface VerifyEmailEmail {
   type: "verify-email";
@@ -45,7 +67,13 @@ export interface OrgInviteEmail {
 
 /** `send-email` body: switch on `type` to get the matching `data`. */
 export type SendEmailPayload =
-  SignInCodeEmail | VerifyEmailEmail | ChangeEmailEmail | DeleteAccountEmail | OrgInviteEmail;
+  | SignInCodeEmail
+  | MagicLinkEmail
+  | ResetPasswordEmail
+  | VerifyEmailEmail
+  | ChangeEmailEmail
+  | DeleteAccountEmail
+  | OrgInviteEmail;
 
 export type EmailType = SendEmailPayload["type"];
 
@@ -72,6 +100,8 @@ type Shape = Record<string, "string" | "number" | "boolean" | "string|null">;
 
 const EMAIL_DATA: Record<EmailType, Shape> = {
   "sign-in-code": { code: "string", expiresInMinutes: "number" },
+  "magic-link": { url: "string", expiresInMinutes: "number" },
+  "reset-password": { url: "string", expiresInMinutes: "number" },
   "verify-email": { url: "string" },
   "change-email": { url: "string", newEmail: "string" },
   "delete-account": { url: "string" },

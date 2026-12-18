@@ -150,6 +150,12 @@ describe("verifyHookRequest / verifyHook", () => {
 describe("parseHookPayload", () => {
   const emails: Record<SendEmailPayload["type"], SendEmailPayload> = {
     "sign-in-code": { type: "sign-in-code", to: "a@b.com", data: { code: "1", expiresInMinutes: 10 } },
+    "magic-link": { type: "magic-link", to: "a@b.com", data: { url: "https://x?token=t", expiresInMinutes: 10 } },
+    "reset-password": {
+      type: "reset-password",
+      to: "a@b.com",
+      data: { url: "https://x?token=t", expiresInMinutes: 30 },
+    },
     "verify-email": { type: "verify-email", to: "a@b.com", data: { url: "https://x" } },
     "change-email": { type: "change-email", to: "a@b.com", data: { url: "https://x", newEmail: "c@d.com" } },
     "delete-account": { type: "delete-account", to: "a@b.com", data: { url: "https://x" } },
@@ -183,6 +189,22 @@ describe("parseHookPayload", () => {
   ])("rejects send-email: %s", (_label, payload) => {
     expect(() => parseHookPayload("send-email", payload)).toThrow(HookPayloadError);
   });
+
+  it("magic-link and reset-password narrow to url + expiresInMinutes", () => {
+    const p = parseHookPayload("send-email", emails["reset-password"]);
+    if (p.type !== "reset-password") throw new Error("narrowing");
+    expect(p.data).toEqual({ url: "https://x?token=t", expiresInMinutes: 30 });
+    expect(() =>
+      parseHookPayload("send-email", { type: "magic-link", to: "a@b.com", data: { url: "https://x" } }),
+    ).toThrow(HookPayloadError);
+  });
+
+  it.each(["email-password", "email-otp", "magic-link", "apple", "google", "some-future-provider"])(
+    "can-sign-up accepts provider %s",
+    (provider) => {
+      expect(parseHookPayload("can-sign-up", { email: "a@b.com", provider }).provider).toBe(provider);
+    },
+  );
 
   it("can-sign-up", () => {
     expect(parseHookPayload("can-sign-up", { email: "a@b.com", provider: "apple" }).provider).toBe("apple");

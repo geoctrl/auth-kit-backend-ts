@@ -1,6 +1,6 @@
 {
   "name": "@auth-kit/token-check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Verify auth-kit JWTs and hook calls in TypeScript backends (Bun, Node 22+).",
   "type": "module",
   "license": "MIT",
@@ -29,7 +29,7 @@
   },
   "authKit": {
     "supportedServer": ">=0.1.0 <0.2.0",
-    "testedServerImage": "auth-kit-server:0.1.3"
+    "testedServerImage": "auth-kit-server:0.1.4"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",

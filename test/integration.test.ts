@@ -3,6 +3,7 @@
  * Skipped unless AUTH_KIT_INTEGRATION=1. See README → "Integration tests".
  */
 import { describe, expect, it } from "vitest";
+import { parseHookPayload } from "../src/hooks/index.js";
 import { BadSignatureError, createTokenChecker, SUPPORTED_SERVER, WrongAudienceError } from "../src/index.js";
 
 const enabled = process.env.AUTH_KIT_INTEGRATION === "1";
@@ -20,8 +21,7 @@ async function post(path: string, body: unknown, headers: Record<string, string>
   });
 }
 
-async function signInAndMintJwt(): Promise<string> {
-  const email = `token-check-${crypto.randomUUID()}@example.com`;
+async function signInAndMintJwt(email = `token-check-${crypto.randomUUID()}@example.com`): Promise<string> {
   const sent = await post("/email-otp/send-verification-otp", { email, type: "sign-in" });
   expect(sent.status, await sent.clone().text()).toBe(200);
 
@@ -76,5 +76,24 @@ describe.skipIf(!enabled)("against the auth-kit server image", () => {
     const forged = Buffer.from(JSON.stringify({ ...claims, sub: "someone-else" })).toString("base64url");
     const checker = createTokenChecker({ authUrl: AUTH_URL, issuer: ISSUER, audience: AUDIENCE });
     await expect(checker.verify(`${header}.${forged}.${signature}`)).rejects.toBeInstanceOf(BadSignatureError);
+  });
+
+  it("parses the hook bodies the server really sends", async () => {
+    const email = `token-check-${crypto.randomUUID()}@example.com`;
+    await signInAndMintJwt(email); // sign-in-code; can-sign-up with email-otp
+    // The dev stack sets no MAGIC_LINK_URL / RESET_PASSWORD_URL, so pass an allow-listed web callback.
+    const web = process.env.TRUSTED_WEB_ORIGIN ?? "http://localhost:5173";
+    expect((await post("/sign-in/magic-link", { email, callbackURL: `${web}/` })).status).toBe(200);
+    expect((await post("/request-password-reset", { email, redirectTo: `${web}/reset` })).status).toBe(200);
+
+    const inbox = (await (await fetch(`${BACKEND_URL}/test/emails?to=${encodeURIComponent(email)}`)).json()) as {
+      emails: { type: string; to: string; data: unknown }[];
+    };
+    const types = inbox.emails.map(({ type, to, data }) => parseHookPayload("send-email", { type, to, data }).type);
+    expect(new Set(types)).toEqual(new Set(["sign-in-code", "magic-link", "reset-password"]));
+
+    const { checks } = (await (await fetch(`${BACKEND_URL}/test/sign-up-checks`)).json()) as { checks: unknown[] };
+    const mine = checks.map((c) => parseHookPayload("can-sign-up", c)).filter((c) => c.email === email);
+    expect(mine.map((c) => c.provider)).toContain("email-otp");
   });
 });

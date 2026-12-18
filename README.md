@@ -12,7 +12,7 @@ Checks auth-kit JWTs and hook calls in a TypeScript backend. Runs on Bun and Nod
 
 | token-check | auth-kit server                                           |
 | ----------- | --------------------------------------------------------- |
-| 0.1.x       | `>=0.1.0 <0.2.0` (tested against `auth-kit-server:0.1.3`) |
+| 0.1.x       | `>=0.1.0 <0.2.0` (tested against `auth-kit-server:0.1.4`) |
 
 The range is also exported as `SUPPORTED_SERVER` and recorded in `package.json` under `authKit.supportedServer`.
 
@@ -163,6 +163,10 @@ const hooks = new Hono()
       case "sign-in-code":
         await sendSignInCode(body.to, body.data.code, body.data.expiresInMinutes);
         break;
+      case "magic-link": // server 0.1.4+
+      case "reset-password": // server 0.1.4+
+        await sendTimedLinkEmail(body.type, body.to, body.data.url, body.data.expiresInMinutes);
+        break;
       case "verify-email":
       case "delete-account":
         await sendLinkEmail(body.type, body.to, body.data.url);
@@ -188,7 +192,7 @@ app.route("/auth-hooks", hooks);
 
 Never log `body.data` from `send-email`: it holds sign-in codes and links.
 
-Also exported: `verifyHookRequest` (signature only, returns the parsed JSON as `unknown`), `parseHookPayload`, `verifyHookSignature`, and for tests and fakes `signHookPayload` / `signedHookHeaders`. The types are `CanSignUpPayload`, `CanSignUpResponse`, `UserCreatedPayload`, and `SendEmailPayload`, a union keyed on `type`.
+Also exported: `verifyHookRequest` (signature only, returns the parsed JSON as `unknown`), `parseHookPayload`, `verifyHookSignature`, and for tests and fakes `signHookPayload` / `signedHookHeaders`. The types are `CanSignUpPayload` (with `SignUpProvider`: `email-password`, `email-otp`, `magic-link`, `apple`, `google`, or a newer value), `CanSignUpResponse`, `UserCreatedPayload`, and `SendEmailPayload`, a union keyed on `type`.
 
 ## Develop
 
