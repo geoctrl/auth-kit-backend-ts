@@ -47,10 +47,11 @@ jobs:
         run: bun run test:bun
 
   integration:
-    # Needs the server image auth-kit-server:0.1.4. Until it is published to GHCR, set the repo
-    # variable AUTH_KIT_SERVER_REPO (e.g. "<owner>/auth-kit-server") to build it from source.
+    # Runs against the auth-kit server stack, built from github.com/geoctrl/auth-kit-server at the
+    # tested tag (the same image as ghcr.io/geoctrl/auth-kit-server:0.1.4). Opt in by setting the
+    # repository variable AUTH_KIT_INTEGRATION to "1".
     needs: check
-    if: vars.AUTH_KIT_SERVER_REPO != ''
+    if: vars.AUTH_KIT_INTEGRATION == '1'
     runs-on: ubuntu-latest
     env:
       AUTH_KIT_INTEGRATION: "1"
@@ -60,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: ${{ vars.AUTH_KIT_SERVER_REPO }}
+          repository: geoctrl/auth-kit-server
           ref: v0.1.4
           path: server
       - uses: oven-sh/setup-bun@v2

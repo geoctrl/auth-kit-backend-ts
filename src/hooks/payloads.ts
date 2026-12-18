@@ -1,4 +1,4 @@
-/** Payloads of the auth service's hook calls (contract.md → "Hooks"). */
+/** Payloads of the auth service's hook calls. See "Hooks" in https://github.com/geoctrl/auth-kit-server/blob/main/docs/contract.md */
 
 /** Sign-in methods the server names in `can-sign-up`. Open-ended: later servers may add more. */
 export type SignUpProvider =

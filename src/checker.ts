@@ -25,13 +25,13 @@ import {
 /** Better Auth's JWKS path under the default `/api/auth` base path. */
 export const JWKS_PATH = "/api/auth/jwks";
 
-/** The only algorithm the auth service signs with (see contract.md). */
+/** The only algorithm the auth service signs with (https://github.com/geoctrl/auth-kit-server/blob/main/docs/contract.md, "JWT claims"). */
 export const ALGORITHM = "ES256";
 
 interface CommonOptions {
   /** Expected `iss`: the auth service's `AUTH_URL` (or `JWT_ISSUER` if the server sets it). */
   issuer: string;
-  /** Expected `aud`: the server's `JWT_AUDIENCE`, e.g. `https://api.fullplate.app`. */
+  /** Expected `aud`: the server's `JWT_AUDIENCE`, e.g. `https://api.example.com`. */
   audience: string;
   /** Clock skew allowed on `exp`/`nbf`/`iat`, in seconds. Default 5. */
   clockTolerance?: number;
@@ -51,7 +51,7 @@ interface CommonOptions {
 export type TokenCheckerOptions = CommonOptions &
   (
     | {
-        /** Auth service origin, e.g. `https://auth.fullplate.app`. The JWKS is read from `<authUrl>/api/auth/jwks`. */
+        /** Auth service origin, e.g. `https://auth.example.com`. The JWKS is read from `<authUrl>/api/auth/jwks`. */
         authUrl: string | URL;
         jwksUrl?: never;
       }

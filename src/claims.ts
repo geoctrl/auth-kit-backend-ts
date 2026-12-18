@@ -1,7 +1,7 @@
 import type { JWTPayload } from "jose";
 import { InvalidClaimsError } from "./errors.js";
 
-/** The signed-in user, read from a verified JWT. Field names follow `contract.md` → "JWT claims". */
+/** The signed-in user, read from a verified JWT. Field names follow the server contract, "JWT claims": https://github.com/geoctrl/auth-kit-server/blob/main/docs/contract.md */
 export interface AuthUser {
   /** Our user id (`sub`). Never a provider's id. */
   id: string;

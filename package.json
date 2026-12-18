@@ -1,13 +1,31 @@
 {
-  "name": "@auth-kit/token-check",
+  "name": "@geoctrl/auth-kit-backend-ts",
   "version": "0.1.1",
-  "description": "Verify auth-kit JWTs and hook calls in TypeScript backends (Bun, Node 22+).",
+  "description": "The auth-kit kit for TypeScript backends: verify auth-kit JWTs and the auth service's signed hook calls. Bun and Node 22+.",
   "type": "module",
   "license": "MIT",
+  "author": "geoctrl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geoctrl/auth-kit-backend-ts.git"
+  },
+  "homepage": "https://github.com/geoctrl/auth-kit-backend-ts#readme",
+  "bugs": {
+    "url": "https://github.com/geoctrl/auth-kit-backend-ts/issues"
+  },
+  "keywords": [
+    "auth",
+    "jwt",
+    "jwks",
+    "better-auth",
+    "hono",
+    "webhooks"
+  ],
   "sideEffects": false,
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     ".": {
@@ -29,7 +47,7 @@
   },
   "authKit": {
     "supportedServer": ">=0.1.0 <0.2.0",
-    "testedServerImage": "auth-kit-server:0.1.4"
+    "testedServerImage": "ghcr.io/geoctrl/auth-kit-server:0.1.4"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",

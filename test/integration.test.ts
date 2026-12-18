@@ -59,7 +59,7 @@ describe.skipIf(!enabled)("against the auth-kit server image", () => {
     expect(user.email).toMatch(/^token-check-.*@example\.com$/);
     expect(user.emailVerified).toBe(true);
     expect((claims.exp ?? 0) - (claims.iat ?? 0)).toBe(15 * 60);
-    // contract.md: no claims beyond these.
+    // The server contract (docs/contract.md, "JWT claims") allows no claims beyond these.
     const allowed = ["iss", "aud", "sub", "iat", "exp", "email", "email_verified", "name", "org_id", "org_role"];
     expect(Object.keys(claims).filter((k) => !allowed.includes(k))).toEqual([]);
   });

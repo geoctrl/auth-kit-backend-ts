@@ -2,7 +2,14 @@
 import { Hono } from "hono";
 import { expect, it } from "vitest";
 import { type AuthEnv, authMiddleware, optionalAuthMiddleware } from "../src/hono/index.js";
-import { HookPayloadError, HookVerificationError, signedHookHeaders, verifyHook } from "../src/hooks/index.js";
+import {
+  HookPayloadError,
+  HookVerificationError,
+  parseHookPayload,
+  signedHookHeaders,
+  verifyHook,
+  verifyHookSignature,
+} from "../src/hooks/index.js";
 import { type AuthUser, createTokenChecker } from "../src/index.js";
 
 const checker = createTokenChecker({ authUrl: "http://127.0.0.1:9", issuer: "i", audience: "a" });
@@ -94,4 +101,20 @@ it("hook routes from the README work", async () => {
 it("Hono routes from the README answer 401 without a token", async () => {
   expect((await app.request("/me")).status).toBe(401);
   expect((await api.request("/anything")).status).toBe(401);
+});
+
+it("the README's framework-neutral hook path works on a raw body string", async () => {
+  const raw = JSON.stringify({
+    type: "magic-link",
+    to: "a@b.com",
+    data: { url: "https://x?token=t", expiresInMinutes: 10 },
+  });
+  const headers = await signedHookHeaders(secret, raw);
+  await verifyHookSignature(secret, raw, headers["X-Auth-Kit-Timestamp"], headers["X-Auth-Kit-Signature"]);
+  const email = parseHookPayload("send-email", JSON.parse(raw));
+  expect(email.type === "magic-link" && email.data.expiresInMinutes).toBe(10);
+});
+
+it("verifyRequest takes the header value as a string (Express style)", async () => {
+  await expect(checker.verifyRequest(undefined)).rejects.toMatchObject({ code: "token_missing" });
 });

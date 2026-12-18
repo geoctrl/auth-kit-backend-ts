@@ -3,9 +3,9 @@
 // Run `bun run build` first.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { createTokenChecker, SUPPORTED_SERVER, TokenExpiredError } from "@auth-kit/token-check";
-import { authMiddleware } from "@auth-kit/token-check/hono";
-import { signedHookHeaders, verifyHook } from "@auth-kit/token-check/hooks";
+import { createTokenChecker, SUPPORTED_SERVER, TokenExpiredError } from "@geoctrl/auth-kit-backend-ts";
+import { authMiddleware } from "@geoctrl/auth-kit-backend-ts/hono";
+import { signedHookHeaders, verifyHook } from "@geoctrl/auth-kit-backend-ts/hooks";
 import { Hono } from "hono";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
