@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@auth-kit/token-check",
+      "name": "@geoctrl/auth-kit-backend-ts",
       "dependencies": {
         "jose": "^6.3.1",
       },
