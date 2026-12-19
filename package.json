@@ -1,6 +1,6 @@
 {
   "name": "@geoctrl/auth-kit-backend-ts",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The auth-kit kit for TypeScript backends: verify auth-kit JWTs and the auth service's signed hook calls. Bun and Node 22+.",
   "type": "module",
   "license": "MIT",
@@ -58,7 +58,8 @@
     "test:integration": "AUTH_KIT_INTEGRATION=1 vitest run test/integration.test.ts",
     "check": "bun run typecheck && bun run lint && bun run test && bun run build && bun run smoke",
     "smoke": "node test/smoke.mjs && bun test/smoke.mjs",
-    "test:bun": "bun --bun vitest run"
+    "test:bun": "bun --bun vitest run",
+    "prepublishOnly": "bun run check"
   },
   "dependencies": {
     "jose": "^6.3.1"
@@ -77,5 +78,8 @@
     "hono": "^5.0.3",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
